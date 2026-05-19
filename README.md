@@ -4,6 +4,8 @@ A reliable webhook delivery service in a single Node process: subscriptions, eve
 
 Built as an engineering take-home. Stack: **Node.js + TypeScript + Express + better-sqlite3 + EJS + Joi + lodash**.
 
+**📹 Demo:** [`demo/walkthrough.mp4`](demo/walkthrough.mp4) — 25-second tour through the dashboard (subscribe → ingest → fan-out → retry → edit). Source frames in [`demo/frames/`](demo/frames/), capture script in [`demo/capture.mjs`](demo/capture.mjs).
+
 ---
 
 ## Run it
@@ -36,7 +38,7 @@ npm test
 
 ## What works
 
-- **Subscriptions** — full CRUD via HTTP API and dashboard UI (create/list/edit/delete/toggle active). Glob filters: `*`, `order.*`, exact strings.
+- **Subscriptions** — full CRUD via HTTP API and dashboard UI (create/list/edit/delete/toggle active). Glob filters: `*` alone matches everything; `order.*` matches one dot-free segment after `order.` (i.e. `order.created`, `order.refunded` — but **not** `order.refund.partial`); exact strings work too. Implementation in [src/core/matcher.ts](src/core/matcher.ts).
 - **Event ingest** — `POST /api/events` with optional `Idempotency-Key` header. Persists durably, fans out to matching subscriptions, returns 202 (or 200 on dedupe).
 - **Fan-out & matcher** — atomic: persist event, find matching active subs, create one `delivery` row per match.
 - **Worker pool** — 5 independent async slots. Each atomically claims one pending delivery via a single SQLite `UPDATE … RETURNING`. POSTs with hard 10s timeout. Records every attempt.

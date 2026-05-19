@@ -19,6 +19,7 @@ Server-rendered EJS with form POSTs. Five pages: subscriptions list/edit, events
 
 ## Other calls I'd defend in the walkthrough
 
+- **Event-type matching**: single-segment glob — `*` alone matches everything, `*` inside a pattern matches one dot-free segment (`order.*` matches `order.created` and `order.refunded` but not `order.refund.partial`). Rejected full regex (DoS surface, brittle for users to write), multi-segment `**` globs (overkill — the spec example only shows `user.*`), and exact-match-only (too restrictive — the spec explicitly uses `user.*` as an example). Matches the convention every webhook product (Stripe, SNS, RabbitMQ topic exchanges) uses, so subscribers' mental model is already familiar.
 - **Idempotency**: nullable column + partial UNIQUE index on `events.idempotency_key`. Rejected UUIDv5-from-key (couples system ID with client retry token; needs two ID-generation paths; makes IDs guessable) and a separate `idempotency_keys` table (overkill).
 - **BaseRepo**: async-shaped CRUD even though SQLite is sync. The promise wrap is one microtask of overhead; the alternative is breaking every caller the day we move to `pg`.
 - **Delete cascade**: `ON DELETE CASCADE` on `deliveries.subscription_id`, `deliveries.event_id`, `delivery_attempts.delivery_id`. Wipes audit history; production should soft-delete with `deleted_at`. Demo UX needed Delete to "just work."
