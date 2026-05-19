@@ -1,0 +1,49 @@
+<%- include('../partials/header', { title: 'Subscriptions', active: 'subs', adminKey, flash }) %>
+
+<div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+  <h2>Subscriptions</h2>
+  <a class="btn btn-primary" href="/dashboard/subscriptions/new?admin_key=<%= adminKey %>">+ New subscription</a>
+</div>
+
+<div class="card">
+  <% if (subscriptions.length === 0) { %>
+    <p class="muted">No subscriptions yet. <a href="/dashboard/subscriptions/new?admin_key=<%= adminKey %>">Create one</a>.</p>
+  <% } else { %>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Target URL</th>
+          <th>Event types</th>
+          <th>Status</th>
+          <th>Created</th>
+          <th class="right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% subscriptions.forEach(function(s) { %>
+          <tr>
+            <td><code>#<%= s.id %></code></td>
+            <td><%= s.target_url %></td>
+            <td><% s.event_types.forEach(function(t){ %><code><%= t %></code> <% }) %></td>
+            <td><span class="pill pill-<%= s.active ? 'active' : 'inactive' %>"><%= s.active ? 'active' : 'inactive' %></span></td>
+            <td class="muted"><%= s.created_at %></td>
+            <td class="right">
+              <div class="actions" style="justify-content:flex-end;">
+                <a class="btn btn-small" href="/dashboard/subscriptions/<%= s.id %>?admin_key=<%= adminKey %>">Edit</a>
+                <form class="inline" method="POST" action="/dashboard/subscriptions/<%= s.id %>/toggle?admin_key=<%= adminKey %>">
+                  <button class="btn btn-small" type="submit"><%= s.active ? 'Pause' : 'Resume' %></button>
+                </form>
+                <form class="inline" method="POST" action="/dashboard/subscriptions/<%= s.id %>/delete?admin_key=<%= adminKey %>" onsubmit="return confirm('Delete subscription #<%= s.id %>?');">
+                  <button class="btn btn-small btn-danger" type="submit">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

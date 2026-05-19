@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> · Webhook Service</title>
+  <style>
+    :root { --fg:#1c1c1c; --muted:#666; --bg:#fafafa; --card:#fff; --border:#e2e2e2; --accent:#2563eb; --ok:#16a34a; --warn:#d97706; --err:#dc2626; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--fg); background: var(--bg); font-size: 14px; line-height: 1.5; }
+    nav { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; align-items: center; gap: 24px; }
+    nav h1 { font-size: 16px; margin: 0; font-weight: 600; }
+    nav a { color: var(--fg); text-decoration: none; padding: 6px 10px; border-radius: 4px; }
+    nav a:hover { background: #eee; }
+    nav a.active { background: var(--accent); color: white; }
+    main { max-width: 1100px; margin: 24px auto; padding: 0 24px; }
+    h2 { margin: 0 0 16px 0; font-weight: 600; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 16px; margin-bottom: 16px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+    tr:last-child td { border-bottom: none; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; background: #f1f1f1; padding: 1px 4px; border-radius: 3px; }
+    pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; background: #f1f1f1; padding: 10px; border-radius: 4px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+    .btn { display: inline-block; padding: 6px 12px; border-radius: 4px; border: 1px solid var(--border); background: var(--card); color: var(--fg); cursor: pointer; text-decoration: none; font-size: 13px; }
+    .btn:hover { background: #eee; }
+    .btn-primary { background: var(--accent); color: white; border-color: var(--accent); }
+    .btn-primary:hover { background: #1d4fc7; }
+    .btn-danger { background: var(--err); color: white; border-color: var(--err); }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-small { padding: 3px 8px; font-size: 12px; }
+    form.inline { display: inline; }
+    .form-row { margin-bottom: 12px; }
+    .form-row label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 13px; }
+    .form-row input[type=text], .form-row input[type=url], .form-row input[type=password], .form-row textarea, .form-row select { width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 4px; font: inherit; }
+    .form-row .hint { color: var(--muted); font-size: 12px; margin-top: 4px; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+    .pill-pending   { background: #fef3c7; color: #92400e; }
+    .pill-in_flight { background: #dbeafe; color: #1e40af; }
+    .pill-delivered { background: #dcfce7; color: #166534; }
+    .pill-failed    { background: #fee2e2; color: #991b1b; }
+    .pill-active    { background: #dcfce7; color: #166534; }
+    .pill-inactive  { background: #e5e5e5; color: #404040; }
+    .muted { color: var(--muted); }
+    .right { text-align: right; }
+    .stats { display: flex; gap: 12px; font-size: 12px; }
+    .stat { display: flex; gap: 4px; align-items: center; }
+    .stat .num { font-weight: 700; }
+    .flash { padding: 10px 14px; border-radius: 4px; margin-bottom: 16px; }
+    .flash-ok  { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .flash-err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .actions { display: flex; gap: 6px; }
+  </style>
+</head>
+<body>
+  <nav>
+    <h1>Webhook Service</h1>
+    <a href="/dashboard/subscriptions?admin_key=<%= adminKey %>" class="<%= active === 'subs' ? 'active' : '' %>">Subscriptions</a>
+    <a href="/dashboard/events?admin_key=<%= adminKey %>" class="<%= active === 'events' ? 'active' : '' %>">Events</a>
+  </nav>
+  <main>
+    <% if (typeof flash !== 'undefined' && flash) { %>
+      <div class="flash flash-<%= flash.type %>"><%= flash.message %></div>
+    <% } %>

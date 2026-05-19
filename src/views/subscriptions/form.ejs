@@ -1,0 +1,40 @@
+<%- include('../partials/header', { title: subscription ? 'Edit subscription' : 'New subscription', active: 'subs', adminKey, flash }) %>
+
+<h2><%= subscription ? 'Edit subscription #' + subscription.id : 'New subscription' %></h2>
+
+<div class="card">
+  <form method="POST" action="<%= subscription ? '/dashboard/subscriptions/' + subscription.id : '/dashboard/subscriptions' %>?admin_key=<%= adminKey %>">
+    <div class="form-row">
+      <label for="target_url">Target URL</label>
+      <input id="target_url" name="target_url" type="url" required value="<%= subscription ? subscription.target_url : '' %>" placeholder="https://example.com/webhook" />
+      <div class="hint">Where we POST the event. Must be http(s).</div>
+    </div>
+
+    <div class="form-row">
+      <label for="secret">Secret (optional)</label>
+      <input id="secret" name="secret" type="text" value="<%= subscription && subscription.secret ? subscription.secret : '' %>" placeholder="min 8 chars; used to HMAC-sign payloads" />
+      <div class="hint">If set, we send <code>X-Webhook-Signature: t=&lt;ts&gt;,v1=&lt;hmac&gt;</code>. Leave blank to send unsigned.</div>
+    </div>
+
+    <div class="form-row">
+      <label for="event_types">Event types (comma-separated)</label>
+      <input id="event_types" name="event_types" type="text" required value="<%= subscription ? subscription.event_types.join(', ') : '' %>" placeholder="order.created, order.*, user.*" />
+      <div class="hint">Glob: <code>*</code> alone = everything; <code>order.*</code> = one segment after <code>order.</code>; exact strings supported.</div>
+    </div>
+
+    <div class="form-row">
+      <label>
+        <input type="checkbox" name="active" value="1" <%= !subscription || subscription.active ? 'checked' : '' %> />
+        Active
+      </label>
+      <div class="hint">Inactive subscriptions are skipped during fan-out and delivery.</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" type="submit"><%= subscription ? 'Save changes' : 'Create subscription' %></button>
+      <a class="btn" href="/dashboard/subscriptions?admin_key=<%= adminKey %>">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<%- include('../partials/footer') %>

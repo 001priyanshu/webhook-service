@@ -1,0 +1,78 @@
+<%- include('../partials/header', { title: 'Event detail', active: 'events', adminKey, flash }) %>
+
+<div style="margin-bottom:16px;">
+  <a class="muted" href="/dashboard/events?admin_key=<%= adminKey %>">← All events</a>
+</div>
+
+<h2>Event <code><%= event.id %></code></h2>
+
+<div class="card">
+  <table>
+    <tr><th>Type</th><td><code><%= event.type %></code></td></tr>
+    <tr><th>Received</th><td class="muted"><%= event.received_at %></td></tr>
+    <tr><th>Idempotency key</th><td>
+      <% if (event.idempotency_key) { %><code><%= event.idempotency_key %></code>
+      <% } else { %><span class="muted">—</span><% } %>
+    </td></tr>
+  </table>
+  <div style="margin-top:12px;">
+    <strong>Payload</strong>
+    <pre><%= JSON.stringify(event.payload, null, 2) %></pre>
+  </div>
+</div>
+
+<h2 style="margin-top:24px;">Deliveries <span class="muted">(<%= deliveries.length %>)</span></h2>
+
+<% if (deliveries.length === 0) { %>
+  <div class="card"><p class="muted">No subscriptions matched this event type.</p></div>
+<% } else { %>
+  <% deliveries.forEach(function(d) { %>
+    <div class="card">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+        <div>
+          <code><%= d.id.slice(0, 16) %>…</code>
+          <span style="margin-left:8px;" class="pill pill-<%= d.status %>"><%= d.status %></span>
+          <span class="muted" style="margin-left:8px;">
+            → sub #<%= d.subscription_id %>
+            · attempt <%= d.attempts %>/<%= d.max_attempts %>
+            <% if (d.status === 'pending') { %>· next at <%= d.next_attempt_at %><% } %>
+          </span>
+        </div>
+        <% if (d.status === 'failed' || d.status === 'delivered' || d.status === 'pending') { %>
+          <form method="POST" action="/dashboard/deliveries/<%= d.id %>/retry?admin_key=<%= adminKey %>" class="inline">
+            <button class="btn btn-small btn-primary" type="submit">Retry now</button>
+          </form>
+        <% } %>
+      </div>
+
+      <% if (d.attempts_log.length > 0) { %>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>When</th>
+              <th>Status</th>
+              <th>Duration</th>
+              <th>Response / error</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% d.attempts_log.forEach(function(a) { %>
+              <tr>
+                <td><%= a.attempt_no %></td>
+                <td class="muted"><%= a.attempted_at %></td>
+                <td><% if (a.http_status) { %><code><%= a.http_status %></code><% } else { %><span class="pill pill-failed">network</span><% } %></td>
+                <td class="muted"><%= a.duration_ms %>ms</td>
+                <td><pre style="margin:0; max-height:120px;"><%= a.error || a.response_body || '' %></pre></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      <% } else { %>
+        <p class="muted">No attempts yet.</p>
+      <% } %>
+    </div>
+  <% }); %>
+<% } %>
+
+<%- include('../partials/footer') %>

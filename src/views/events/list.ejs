@@ -1,0 +1,45 @@
+<%- include('../partials/header', { title: 'Events', active: 'events', adminKey, flash }) %>
+
+<div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+  <h2>Recent events</h2>
+  <span class="muted">Showing latest <%= events.length %></span>
+</div>
+
+<div class="card">
+  <% if (events.length === 0) { %>
+    <p class="muted">No events yet. POST to <code>/api/events</code> to ingest one.</p>
+  <% } else { %>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Type</th>
+          <th>Received</th>
+          <th>Deliveries</th>
+          <th class="right"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% events.forEach(function(e) { %>
+          <tr>
+            <td><code><%= e.id.slice(0, 12) %>…</code></td>
+            <td><code><%= e.type %></code></td>
+            <td class="muted"><%= e.received_at %></td>
+            <td>
+              <div class="stats">
+                <% if (e.delivery_stats.delivered) { %><span class="stat"><span class="pill pill-delivered">delivered</span> <span class="num"><%= e.delivery_stats.delivered %></span></span><% } %>
+                <% if (e.delivery_stats.pending)   { %><span class="stat"><span class="pill pill-pending">pending</span> <span class="num"><%= e.delivery_stats.pending %></span></span><% } %>
+                <% if (e.delivery_stats.in_flight) { %><span class="stat"><span class="pill pill-in_flight">in flight</span> <span class="num"><%= e.delivery_stats.in_flight %></span></span><% } %>
+                <% if (e.delivery_stats.failed)    { %><span class="stat"><span class="pill pill-failed">failed</span> <span class="num"><%= e.delivery_stats.failed %></span></span><% } %>
+                <% var total = e.delivery_stats.delivered + e.delivery_stats.pending + e.delivery_stats.in_flight + e.delivery_stats.failed; if (total === 0) { %><span class="muted">no matches</span><% } %>
+              </div>
+            </td>
+            <td class="right"><a class="btn btn-small" href="/dashboard/events/<%= e.id %>?admin_key=<%= adminKey %>">Details</a></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>
